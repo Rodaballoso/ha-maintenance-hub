@@ -17,6 +17,8 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import DOMAIN, SUBENTRY_ASSET, TRIGGER_DAYS, TRIGGER_KM, TRIGGER_MONTHS
+from .life_safety.const import SUBENTRY_SAFETY
+from .life_safety.flow import SafetyDeviceSubentryFlow, SafetyOptionsFlow
 from .templates import build_asset_data
 
 UNITS = (TRIGGER_MONTHS, TRIGGER_DAYS, TRIGGER_KM)
@@ -35,8 +37,14 @@ class MaintenanceHubConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Assets are added as subentries."""
-        return {SUBENTRY_ASSET: AssetSubentryFlow}
+        """Assets and safety devices are added as subentries."""
+        return {SUBENTRY_ASSET: AssetSubentryFlow, SUBENTRY_SAFETY: SafetyDeviceSubentryFlow}
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> SafetyOptionsFlow:
+        """Global options of the safety module."""
+        return SafetyOptionsFlow()
 
     async def async_step_user(self, user_input: dict | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
@@ -44,7 +52,7 @@ class MaintenanceHubConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
 
         if user_input is not None:
-            return self.async_create_entry(title="Maintenance Hub", data={})
+            return self.async_create_entry(title="Nodara Maintenance Hub", data={})
 
         return self.async_show_form(step_id="user")
 

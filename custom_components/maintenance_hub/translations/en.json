@@ -85,6 +85,198 @@
         "unknown_template": "Asset type not available.",
         "reconfigure_successful": "Asset updated."
       }
+    },
+    "safety_device": {
+      "entry_type": "Safety device",
+      "initiate_flow": {
+        "user": "Add safety device",
+        "reconfigure": "Edit safety device"
+      },
+      "step": {
+        "user": {
+          "title": "Add safety device",
+          "description": "Add one device, or several detected automatically.",
+          "menu_options": {
+            "add_one": "Add one device",
+            "add_bulk": "Add several (detected)"
+          }
+        },
+        "add_one": {
+          "title": "Add safety device",
+          "description": "Not a certified system: the device still alarms on its own. Maintenance Hub only logs tests and reminds you.",
+          "data": {
+            "name": "Name",
+            "device_type": "Type",
+            "entity_id": "Sensor",
+            "test_entity_id": "Test signal (optional)",
+            "battery_entity_id": "Battery (optional)",
+            "installed": "Installation date",
+            "manufactured": "Manufacture date (optional)",
+            "lifetime_years": "Service life in years (empty: type default)",
+            "test_interval_days": "Test every (days, empty: global option)",
+            "notes": "Notes"
+          },
+          "data_description": {
+            "entity_id": "The binary sensor that turns on when the device is triggered or tested.",
+            "test_entity_id": "Only if the device exposes its test button as a separate entity.",
+            "manufactured": "If set, service life counts from this date."
+          }
+        },
+        "add_bulk": {
+          "title": "Add several devices",
+          "description": "{count} sensors with a smoke, CO, gas, moisture, opening or motion class are not registered yet. Untick the ones you don't want.",
+          "data": {
+            "entities": "Sensors",
+            "installed": "Installation date"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit safety device",
+          "data": {
+            "name": "Name",
+            "device_type": "Type",
+            "entity_id": "Sensor",
+            "test_entity_id": "Test signal (optional)",
+            "battery_entity_id": "Battery (optional)",
+            "installed": "Installation date",
+            "manufactured": "Manufacture date (optional)",
+            "lifetime_years": "Service life in years (empty: type default)",
+            "test_interval_days": "Test every (days, empty: global option)",
+            "notes": "Notes"
+          },
+          "data_description": {
+            "entity_id": "The binary sensor that turns on when the device is triggered or tested.",
+            "test_entity_id": "Only if the device exposes its test button as a separate entity.",
+            "manufactured": "If set, service life counts from this date."
+          }
+        }
+      },
+      "error": {
+        "already_registered": "This sensor is already registered."
+      },
+      "abort": {
+        "no_candidates": "No unregistered safety sensors were found.",
+        "reconfigure_successful": "Device updated."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Safety options",
+        "description": "Defaults for every safety device. Each device can override its test interval.",
+        "data": {
+          "safety_test_interval_days": "Safety devices: test every (days)",
+          "safety_due_soon_days": "Warn before the test (days)",
+          "safety_overdue_grace_days": "Days overdue before a repair issue",
+          "safety_eol_warning_days": "Warn before end of life (days)",
+          "safety_walk_test_timeout_min": "Walk test time limit (minutes)",
+          "safety_stale_hours": "Not reporting after (hours)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "safety_device_type": {
+      "options": {
+        "smoke": "Smoke detector",
+        "co": "CO detector",
+        "heat": "Heat detector",
+        "gas": "Gas detector",
+        "water_leak": "Water leak sensor",
+        "contact": "Door or window contact",
+        "motion": "Motion sensor",
+        "glass_break": "Glass break sensor",
+        "siren": "Siren",
+        "panic": "Panic button"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "safety_status": {
+        "name": "Status",
+        "state": {
+          "expired": "Expired",
+          "overdue": "Test overdue",
+          "unavailable": "Not reporting",
+          "battery_low": "Battery low",
+          "eol_soon": "End of life soon",
+          "due_soon": "Test due soon",
+          "ok": "OK"
+        }
+      },
+      "safety_last_test": {
+        "name": "Last test"
+      },
+      "safety_next_test": {
+        "name": "Next test"
+      },
+      "safety_expiry": {
+        "name": "End of life"
+      },
+      "safety_compliance": {
+        "name": "Compliance"
+      },
+      "safety_pending": {
+        "name": "Pending"
+      },
+      "safety_walk_test": {
+        "name": "Walk test",
+        "state": {
+          "idle": "Idle",
+          "running": "Running",
+          "completed": "Completed",
+          "cancelled": "Cancelled",
+          "timed_out": "Timed out"
+        }
+      },
+      "safety_walk_test_progress": {
+        "name": "Walk test progress"
+      }
+    },
+    "button": {
+      "safety_register_test": {
+        "name": "Register test"
+      }
+    },
+    "event": {
+      "safety_test": {
+        "name": "Test",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "passed": "Passed",
+              "failed": "Failed",
+              "skipped": "Skipped"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "safety_maintenance_mode": {
+        "name": "Maintenance mode"
+      }
+    },
+    "calendar": {
+      "safety_calendar": {
+        "name": "Safety maintenance"
+      }
+    }
+  },
+  "issues": {
+    "safety_overdue": {
+      "title": "Test overdue: {name}",
+      "description": "{name} should have been tested {days} days ago. Test it and press Register test, or snooze it with the safety_snooze action."
+    },
+    "safety_expired": {
+      "title": "End of service life: {name}",
+      "description": "{name} has reached the end of its service life. Replace it and run the safety_replace_device action."
+    },
+    "safety_failed": {
+      "title": "Test failed: {name}",
+      "description": "The last test of {name} failed. Check the device; the issue closes when a test passes."
     }
   }
 }

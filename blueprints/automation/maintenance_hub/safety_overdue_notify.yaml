@@ -1,0 +1,28 @@
+blueprint:
+  name: Nodara · Aviso de prueba de seguridad vencida
+  description: >
+    Envía una notificación cuando un equipo de seguridad lleva más días sin probar
+    que el margen configurado en Nodara Maintenance Hub.
+  domain: automation
+  source_url: https://github.com/Rodaballoso/ha-maintenance-hub/blob/main/blueprints/automation/maintenance_hub/safety_overdue_notify.yaml
+  input:
+    notify_device:
+      name: Dispositivo a notificar
+      description: Teléfono con la app de Home Assistant.
+      selector:
+        device:
+          integration: mobile_app
+
+triggers:
+  - trigger: event
+    event_type: maintenance_hub_safety_test_overdue
+
+actions:
+  - action: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}
+    data:
+      title: "Prueba de seguridad vencida"
+      message: "{{ trigger.event.data.name }}: vencida hace {{ trigger.event.data.days_overdue }} días."
+
+mode: queued
+variables:
+  notify_device: !input notify_device
