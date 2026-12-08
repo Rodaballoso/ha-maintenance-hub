@@ -25,12 +25,25 @@ from .const import (
     SERVICE_SET_ODOMETER,
     SUBENTRY_ASSET,
 )
+from .life_safety.entities import HUB_ID
+from .life_safety.manager import SafetyManager
+from .life_safety.services import register_services as register_safety_services
 from .store import MaintenanceStore
 from .templates import build_asset_data, load_templates
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.EVENT,
+    Platform.SWITCH,
+    Platform.CALENDAR,
+]
+STATIC_URL = "/maintenance_hub_static"
+CARDS_URL = f"{STATIC_URL}/nodara-safety-cards.js"
+
 REFRESH_INTERVAL = timedelta(hours=1)
 
 ADD_ASSET_SCHEMA = vol.Schema(
@@ -139,7 +152,28 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN]["templates"] = await hass.async_add_executor_job(load_templates)
     _register_services(hass)
+    register_safety_services(hass)
+    await _async_register_cards(hass)
     return True
+
+
+async def _async_register_cards(hass: HomeAssistant) -> None:
+    """Serve the dashboard cards and load them in every dashboard."""
+    from pathlib import Path
+
+    if hass.http is None or "frontend" not in hass.config.components:
+        return
+
+    from homeassistant.components.frontend import add_extra_js_url
+    from homeassistant.components.http import StaticPathConfig
+
+    folder = Path(__file__).parent / "frontend"
+    path = folder / "nodara-safety-cards.js"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(STATIC_URL, str(folder), cache_headers=False)]
+    )
+    version = (await hass.async_add_executor_job(path.stat)).st_mtime_ns
+    add_extra_js_url(hass, f"{CARDS_URL}?v={version}")
 
 
 async def _migrate_legacy_assets(
@@ -190,20 +224,37 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if store.legacy_assets:
         await _migrate_legacy_assets(hass, entry, store)
     await store.async_sync()
-    _remove_orphan_devices(hass, entry, set(store.asset_ids()))
+
+    safety = SafetyManager(hass, entry)
+    await safety.async_load()
+    _remove_orphan_devices(
+        hass, entry, set(store.asset_ids()) | set(safety.device_ids()) | {HUB_ID}
+    )
 
     hass.data[DOMAIN]["store"] = store
+    hass.data[DOMAIN]["safety"] = safety
     hass.data[DOMAIN]["entry"] = entry
 
     @callback
     def _refresh(_now) -> None:
         store.async_refresh()
+        safety.async_check()
 
     # Remaining days change every day, so refresh the entities periodically.
     entry.async_on_unload(async_track_time_interval(hass, _refresh, REFRESH_INTERVAL))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    safety.async_start()
+    entry.async_on_unload(safety.async_stop)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Recompute states when the global safety options change."""
+    safety = hass.data[DOMAIN].get("safety")
+    if safety is not None:
+        safety.async_check()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -211,5 +262,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop("store", None)
+        hass.data[DOMAIN].pop("safety", None)
         hass.data[DOMAIN].pop("entry", None)
     return unload_ok

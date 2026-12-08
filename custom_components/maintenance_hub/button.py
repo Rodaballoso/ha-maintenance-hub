@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .entity import MaintenanceTaskEntity, entity_unique_id
+from .life_safety.entities import SafetyRegisterButton
 from .store import MaintenanceStore
 
 
@@ -39,3 +40,7 @@ async def async_setup_entry(
             for task_id in store.task_ids(asset_id)
         ]
         async_add_entities(entities, config_subentry_id=asset_id)
+
+    safety = hass.data[DOMAIN]["safety"]
+    for device_id in safety.device_ids():
+        async_add_entities([SafetyRegisterButton(safety, device_id)], config_subentry_id=device_id)

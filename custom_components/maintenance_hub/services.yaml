@@ -71,3 +71,140 @@ set_odometer:
           min: 0
           mode: box
           unit_of_measurement: km
+
+safety_register_test:
+  name: Register safety test
+  description: Record a test of a safety device. Use the date to load past tests.
+  fields:
+    device_id:
+      name: Device id
+      description: Id of the safety device, shown in the attributes of its Status sensor.
+      required: true
+      selector:
+        text:
+    result:
+      name: Result
+      default: passed
+      selector:
+        select:
+          options: [passed, failed, skipped]
+    note:
+      name: Note
+      selector:
+        text:
+    date:
+      name: Date
+      description: When the test was done. Empty means now.
+      selector:
+        datetime:
+
+safety_walk_test_start:
+  name: Start walk test
+  description: Open a walk test session. Devices are marked as they are triggered. Leave filters empty to include every device.
+  fields:
+    areas:
+      name: Areas
+      selector:
+        area:
+          multiple: true
+    types:
+      name: Device types
+      selector:
+        select:
+          multiple: true
+          options: [smoke, co, heat, gas, water_leak, contact, motion, glass_break, siren, panic]
+    device_ids:
+      name: Device ids
+      selector:
+        text:
+          multiple: true
+    timeout:
+      name: Time limit
+      selector:
+        number:
+          min: 1
+          max: 240
+          unit_of_measurement: min
+    label:
+      name: Label
+      selector:
+        text:
+
+safety_walk_test_mark:
+  name: Mark device in walk test
+  description: Mark a device of the running walk test by hand.
+  fields:
+    device_id:
+      name: Device id
+      required: true
+      selector:
+        text:
+    result:
+      name: Result
+      required: true
+      selector:
+        select:
+          options: [passed, failed, skipped]
+    note:
+      name: Note
+      selector:
+        text:
+
+safety_walk_test_stop:
+  name: Stop walk test
+  description: Close the running walk test and save its report, or cancel it without recording tests.
+  fields:
+    cancel:
+      name: Cancel
+      default: false
+      selector:
+        boolean:
+
+safety_replace_device:
+  name: Replace safety device
+  description: The device was replaced. Restarts its service life and keeps its history.
+  fields:
+    device_id:
+      name: Device id
+      required: true
+      selector:
+        text:
+    installed:
+      name: Installation date
+      required: true
+      selector:
+        date:
+    manufactured:
+      name: Manufacture date
+      selector:
+        date:
+
+safety_snooze:
+  name: Snooze safety test
+  description: Postpone the overdue warning of a device for some days.
+  fields:
+    device_id:
+      name: Device id
+      required: true
+      selector:
+        text:
+    days:
+      name: Days
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 90
+    reason:
+      name: Reason
+      selector:
+        text:
+
+safety_get_report:
+  name: Get walk test report
+  description: Return a walk test report. Empty returns the latest one.
+  fields:
+    session_id:
+      name: Session id
+      selector:
+        text:

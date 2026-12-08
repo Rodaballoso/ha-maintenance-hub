@@ -85,6 +85,198 @@
         "unknown_template": "Tipo de activo no disponible.",
         "reconfigure_successful": "Activo actualizado."
       }
+    },
+    "safety_device": {
+      "entry_type": "Equipo de seguridad",
+      "initiate_flow": {
+        "user": "Añadir equipo de seguridad",
+        "reconfigure": "Editar equipo de seguridad"
+      },
+      "step": {
+        "user": {
+          "title": "Añadir equipo de seguridad",
+          "description": "Añade un equipo o varios detectados automáticamente.",
+          "menu_options": {
+            "add_one": "Añadir un equipo",
+            "add_bulk": "Añadir varios (detectados)"
+          }
+        },
+        "add_one": {
+          "title": "Añadir equipo de seguridad",
+          "description": "No es un sistema certificado: el equipo sigue sonando por sí mismo. Maintenance Hub solo registra pruebas y recuerda.",
+          "data": {
+            "name": "Nombre",
+            "device_type": "Tipo",
+            "entity_id": "Sensor",
+            "test_entity_id": "Señal de prueba (opcional)",
+            "battery_entity_id": "Batería (opcional)",
+            "installed": "Fecha de instalación",
+            "manufactured": "Fecha de fabricación (opcional)",
+            "lifetime_years": "Vida útil en años (vacío: la del tipo)",
+            "test_interval_days": "Probar cada (días, vacío: opción global)",
+            "notes": "Notas"
+          },
+          "data_description": {
+            "entity_id": "El sensor binario que se activa al dispararse o probarse el equipo.",
+            "test_entity_id": "Solo si el equipo expone su botón de test como una entidad aparte.",
+            "manufactured": "Si se indica, la vida útil se cuenta desde esta fecha."
+          }
+        },
+        "add_bulk": {
+          "title": "Añadir varios equipos",
+          "description": "Hay {count} sensores con clase de humo, CO, gas, humedad, apertura o movimiento sin registrar. Desmarca los que no quieras.",
+          "data": {
+            "entities": "Sensores",
+            "installed": "Fecha de instalación"
+          }
+        },
+        "reconfigure": {
+          "title": "Editar equipo de seguridad",
+          "data": {
+            "name": "Nombre",
+            "device_type": "Tipo",
+            "entity_id": "Sensor",
+            "test_entity_id": "Señal de prueba (opcional)",
+            "battery_entity_id": "Batería (opcional)",
+            "installed": "Fecha de instalación",
+            "manufactured": "Fecha de fabricación (opcional)",
+            "lifetime_years": "Vida útil en años (vacío: la del tipo)",
+            "test_interval_days": "Probar cada (días, vacío: opción global)",
+            "notes": "Notas"
+          },
+          "data_description": {
+            "entity_id": "El sensor binario que se activa al dispararse o probarse el equipo.",
+            "test_entity_id": "Solo si el equipo expone su botón de test como una entidad aparte.",
+            "manufactured": "Si se indica, la vida útil se cuenta desde esta fecha."
+          }
+        }
+      },
+      "error": {
+        "already_registered": "Este sensor ya está registrado."
+      },
+      "abort": {
+        "no_candidates": "No hay sensores de seguridad sin registrar.",
+        "reconfigure_successful": "Equipo actualizado."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de seguridad",
+        "description": "Valores por defecto para todos los equipos de seguridad. Cada equipo puede cambiar su frecuencia de prueba.",
+        "data": {
+          "safety_test_interval_days": "Equipos de seguridad: probar cada (días)",
+          "safety_due_soon_days": "Avisar antes de la prueba (días)",
+          "safety_overdue_grace_days": "Días vencida antes de abrir un aviso en Reparaciones",
+          "safety_eol_warning_days": "Avisar antes de caducar (días)",
+          "safety_walk_test_timeout_min": "Tiempo límite del walk test (minutos)",
+          "safety_stale_hours": "Sin comunicación tras (horas)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "safety_device_type": {
+      "options": {
+        "smoke": "Detector de humo",
+        "co": "Detector de CO",
+        "heat": "Detector de calor",
+        "gas": "Detector de gas",
+        "water_leak": "Sonda de fuga de agua",
+        "contact": "Contacto de puerta o ventana",
+        "motion": "Detector de movimiento",
+        "glass_break": "Detector de rotura de cristal",
+        "siren": "Sirena",
+        "panic": "Pulsador de pánico"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "safety_status": {
+        "name": "Estado",
+        "state": {
+          "expired": "Caducado",
+          "overdue": "Prueba vencida",
+          "unavailable": "Sin comunicación",
+          "battery_low": "Batería baja",
+          "eol_soon": "Caduca pronto",
+          "due_soon": "Prueba próxima",
+          "ok": "Correcto"
+        }
+      },
+      "safety_last_test": {
+        "name": "Última prueba"
+      },
+      "safety_next_test": {
+        "name": "Próxima prueba"
+      },
+      "safety_expiry": {
+        "name": "Caducidad"
+      },
+      "safety_compliance": {
+        "name": "Cumplimiento"
+      },
+      "safety_pending": {
+        "name": "Pendientes"
+      },
+      "safety_walk_test": {
+        "name": "Walk test",
+        "state": {
+          "idle": "Inactivo",
+          "running": "En curso",
+          "completed": "Completado",
+          "cancelled": "Cancelado",
+          "timed_out": "Agotado"
+        }
+      },
+      "safety_walk_test_progress": {
+        "name": "Progreso del walk test"
+      }
+    },
+    "button": {
+      "safety_register_test": {
+        "name": "Registrar prueba"
+      }
+    },
+    "event": {
+      "safety_test": {
+        "name": "Prueba",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "passed": "Correcta",
+              "failed": "Fallida",
+              "skipped": "Omitida"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "safety_maintenance_mode": {
+        "name": "Modo mantenimiento"
+      }
+    },
+    "calendar": {
+      "safety_calendar": {
+        "name": "Mantenimiento de seguridad"
+      }
+    }
+  },
+  "issues": {
+    "safety_overdue": {
+      "title": "Prueba vencida: {name}",
+      "description": "{name} debía haberse probado hace {days} días. Pruébalo y pulsa Registrar prueba, o pospónlo con la acción safety_snooze."
+    },
+    "safety_expired": {
+      "title": "Equipo caducado: {name}",
+      "description": "{name} ha superado su vida útil. Sustitúyelo y ejecuta la acción safety_replace_device."
+    },
+    "safety_failed": {
+      "title": "Prueba fallida: {name}",
+      "description": "La última prueba de {name} falló. Revisa el equipo; el aviso se cierra cuando una prueba sea correcta."
     }
   }
 }
